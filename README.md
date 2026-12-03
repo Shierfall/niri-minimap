@@ -2,6 +2,8 @@
 
 A minimap for [niri](https://github.com/YaLTeR/niri). It sits in the bottom-right corner of your screen and shows the columns on your current workspace, drawn to scale.
 
+![The full view following focus across columns, morphing into the compact pill as windows open and close, then dimming and fading out when idle](assets/demo.gif)
+
 I wrote it because once a workspace gets past five or six columns I lose track of where I am, and scrolling back and forth to find a window gets old fast. With this I can see the whole strip at a glance.
 
 It's a [Quickshell](https://quickshell.org) config written in QML.

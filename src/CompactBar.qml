@@ -13,7 +13,8 @@ Item {
     property bool animate: true     // false = jump straight to the new state
     readonly property alias card: card
     // width the pill wants (unanimated), used to drive the morph
-    readonly property real cardWidth: 10 + badge.width + 10 + Math.max(stripWidth, 24) + 10 + counter.implicitWidth + 14
+    readonly property real cardWidth: 10 + badge.width + 10 + (columnCount > 0 ? stripWidth : emptySlotWidth) + 10 + counter.implicitWidth + 14
+    readonly property real emptySlotWidth: 40
 
     readonly property var pal: Theme.pal
     readonly property var ws: niri.focusedWorkspace
@@ -47,7 +48,16 @@ Item {
 
     readonly property real stripHeight: Config.compactHeight - 20
     // horizontal space left for the strip once badge, counter and padding are placed
-    readonly property real stripMax: Config.compactMaxWidth - (10 + badge.width + 10 + 10 + counter.implicitWidth + 14)
+    // horizontal space left for the strip. Reserves a fixed width for the counter
+    // (measured from "88/88") instead of its live width: the live width depends on
+    // rebuild() output, which would feed back into rebuild() (binding loop).
+    readonly property real stripMax: Config.compactMaxWidth - (10 + badge.width + 10 + 10 + counterMetrics.width + 14)
+    TextMetrics {
+        id: counterMetrics
+        font.family: Config.monoFontFamily
+        font.pixelSize: 11
+        text: "88/88"
+    }
 
     // ── mode crossfade (dimming is handled by the shared stage in shell.qml) ──
     // Driven imperatively: onShownChanged runs synchronously with the mode change,
@@ -334,14 +344,15 @@ Item {
                 Behavior on width { NumberAnimation { duration: Config.animMs; easing.type: Easing.OutCubic } }
             }
 
-            Text {
-                anchors.centerIn: parent
-                visible: blocks.count === 0
-                text: "empty"
-                color: root.pal.overlay0
-                font.family: Config.fontFamily
-                font.pixelSize: 10
-                font.italic: true
+            // empty workspace: one faint outlined slot where the blocks would be
+            Rectangle {
+                visible: root.columnCount === 0
+                width: root.emptySlotWidth
+                height: parent.height
+                radius: 4
+                color: Config.alpha(root.pal.surface1, 0.25)
+                border.width: 1
+                border.color: Config.alpha(root.pal.overlay0, 0.55)
             }
         }
 
@@ -350,9 +361,10 @@ Item {
             id: counter
             anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
             textFormat: Text.StyledText
-            text: "<font color='" + Theme.accent + "'>" + (root.focusedColumn || "–") + "</font>"
+            text: root.columnCount === 0 ? "empty"
+                : "<font color='" + Theme.accent + "'>" + (root.focusedColumn || "–") + "</font>"
                   + "<font color='" + root.pal.overlay0 + "'>/</font>" + root.columnCount
-            color: root.pal.overlay1
+            color: root.columnCount === 0 ? root.pal.overlay0 : root.pal.overlay1
             font.family: Config.monoFontFamily
             font.pixelSize: 11
         }
