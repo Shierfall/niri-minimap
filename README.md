@@ -12,7 +12,7 @@ It's a [Quickshell](https://quickshell.org) config written in QML.
 
 The toggle key cycles through full, compact and off.
 
-The full view is a 400×210 panel. Every window gets a tile with its icon and title. The header has a workspace switcher, and the footer shows the focused window's title. If the workspace is wider than the panel, the strip scrolls to keep the focused column in the middle.
+The full view is a 400×210 panel. Every window gets a tile with its icon and title, and the focused one has a ring around it, like niri's focus ring. Under the map, one line shows the focused window's title, which column you're on, and a dot for each workspace (click one to switch). When the workspace is wider than the panel, the tiles shrink so more columns fit, and past that the strip scrolls to keep the focused column in the middle.
 
 The compact view is a slim pill that fits every column at once, however many you have open. Each block shows its app icon. The focused one is filled with the accent colour and underlined, and a counter like `3/12` tells you which column you're on. Hover a block to see its window title. When you switch windows with the keyboard, the new title pops up above the pill for a second and a half.
 
@@ -24,10 +24,11 @@ Switching between the two morphs one glass card into the other while the content
 - Windows stacked in one column show up stacked.
 - Urgent windows turn red.
 - Clicking a tile or block focuses that window. Clicking a workspace pill switches workspace.
-- A chip in the full view's header counts floating windows.
+- The full view counts floating windows, since they aren't part of the strip.
+- Titles drop the app name at the end ("… — Mozilla Firefox"). The icon already tells you that.
 - It hides while niri's overview is open.
 - After 5 seconds of nothing happening it dims to 50%, and after 7 it fades out. Changing focus, workspaces or windows brings it back, and so does hovering it or pressing the toggle key. Title changes don't count. Otherwise a terminal with a spinner in its title would keep it awake forever.
-- If you run DankMaterialShell, it uses your DMS colours and follows them live, including light/dark switches. Without DMS it uses Catppuccin Mocha.
+- If you run DankMaterialShell, it uses your DMS colours and font and follows them live, including light/dark switches. Without DMS it uses Catppuccin Mocha and your system font.
 
 ## Requirements
 
@@ -132,7 +133,7 @@ Once the panel has faded out completely, the toggle key brings it back instead o
 
 Size and position: `width`, `height`, `marginRight`, `marginBottom`, `radius`.
 Animation speed: `animMs` for tiles and colours, `morphMs` for the full/compact morph and for opening and closing.
-Fonts: `fontFamily`, `monoFontFamily`.
+Font: `fontFamily`. Leave it empty to use DMS's font (or the system font without DMS).
 Behaviour: `hideInOverview`, `clickToFocus`.
 
 ## Limitations
