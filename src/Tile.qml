@@ -1,8 +1,9 @@
 import QtQuick
 import "Config.js" as Config
 
-// One window in the minimap strip. Geometry comes from the ListModel roles
-// and animates whenever niri's layout changes.
+// One window in the minimap strip: a plain window, with a focus ring around the
+// active one like niri draws. Geometry comes from the ListModel roles and
+// animates whenever niri's layout changes.
 Item {
     id: tile
 
@@ -20,7 +21,10 @@ Item {
 
     readonly property var pal: Theme.pal
     readonly property bool hovered: mouse.containsMouse
-    readonly property bool roomy: width > 64 && height > 46
+    readonly property bool roomy: width > 56 && height > 40
+
+    // the strip leaves this much room around every tile so rings aren't clipped
+    readonly property int ringWidth: 2
 
     x: tx
     y: ty
@@ -39,14 +43,14 @@ Item {
     Behavior on opacity { NumberAnimation { duration: Config.animMs } }
     Behavior on scale { NumberAnimation { duration: Config.animMs; easing.type: Easing.OutBack } }
 
-    // soft outer glow ring on the focused window
+    // focus ring: drawn just outside the window, the way niri draws its own
     Rectangle {
         anchors.fill: parent
-        anchors.margins: -3
-        radius: body.radius + 3
+        anchors.margins: -tile.ringWidth
+        radius: body.radius + tile.ringWidth
         color: "transparent"
-        border.width: 3
-        border.color: Config.alpha(tile.urgent ? tile.pal.red : Theme.accent, 0.28)
+        border.width: tile.ringWidth
+        border.color: tile.urgent ? tile.pal.red : Theme.accent
         opacity: tile.focused || tile.urgent ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: Config.animMs } }
     }
@@ -54,57 +58,24 @@ Item {
     Rectangle {
         id: body
         anchors.fill: parent
-        radius: Math.min(9, Math.min(width, height) / 4)
+        radius: Math.min(5, Math.min(width, height) / 4)
         clip: true
 
-        color: tile.focused ? Config.alpha(Theme.accent, 0.30)
-             : tile.hovered ? Config.alpha(tile.pal.surface1, 0.95)
-             : Config.alpha(tile.pal.surface0, 0.90)
+        color: tile.focused ? Config.alpha(tile.pal.surface1, 0.95)
+             : tile.hovered ? Config.alpha(tile.pal.surface1, 0.75)
+             : Config.alpha(tile.pal.surface0, 0.85)
         Behavior on color { ColorAnimation { duration: Config.animMs } }
-
-        border.width: tile.focused ? 1.5 : 1
-        border.color: tile.urgent ? tile.pal.red
-                    : tile.focused ? Theme.accent
-                    : tile.hovered ? tile.pal.overlay0
-                    : Config.alpha(tile.pal.surface2, 0.7)
-        Behavior on border.color { ColorAnimation { duration: Config.animMs } }
-
-        // subtle sheen across the top
-        Rectangle {
-            anchors.fill: parent
-            radius: parent.radius
-            gradient: Gradient {
-                GradientStop { position: 0.0; color: Config.alpha("#ffffff", tile.focused ? 0.10 : 0.05) }
-                GradientStop { position: 0.45; color: "transparent" }
-            }
-        }
-
-        // faux title-bar: three tiny dots, only when the tile is big enough
-        Row {
-            visible: tile.roomy
-            anchors { left: parent.left; top: parent.top; leftMargin: 7; topMargin: 6 }
-            spacing: 3
-            Repeater {
-                model: 3
-                Rectangle {
-                    width: 4; height: 4; radius: 2
-                    color: tile.focused ? Config.alpha(Theme.accent, 0.9 - index * 0.25)
-                                        : Config.alpha(tile.pal.overlay0, 0.7 - index * 0.2)
-                }
-            }
-        }
 
         Column {
             anchors.centerIn: parent
-            anchors.verticalCenterOffset: tile.roomy ? 3 : 0
-            spacing: 4
+            spacing: 5
             width: parent.width - 10
 
             AppIcon {
                 anchors.horizontalCenter: parent.horizontalCenter
                 appId: tile.appId
                 size: Math.max(12, Math.min(26, tile.height * 0.42, tile.width * 0.42))
-                opacity: tile.focused || tile.hovered ? 1 : 0.85
+                opacity: tile.focused || tile.hovered ? 1 : 0.8
             }
 
             Text {
@@ -114,7 +85,7 @@ Item {
                 text: tile.title
                 elide: Text.ElideRight
                 color: tile.focused ? tile.pal.text : tile.pal.subtext0
-                font.family: Config.fontFamily
+                font.family: Theme.fontFamily
                 font.pixelSize: 9
             }
         }

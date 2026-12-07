@@ -176,17 +176,7 @@ ShellRoot {
 
                 color: Config.alpha(Theme.pal.base, Config.backgroundOpacity)
                 border.width: 1
-                border.color: Config.alpha(Theme.accent, 0.35)
-
-                // accent wash along the top edge
-                Rectangle {
-                    anchors.fill: parent
-                    radius: parent.radius
-                    gradient: Gradient {
-                        GradientStop { position: 0.0; color: Config.alpha(Theme.accent, 0.11) }
-                        GradientStop { position: Math.min(0.6, 18 / Math.max(1, morphCard.height) + 0.25); color: "transparent" }
-                    }
-                }
+                border.color: Config.alpha(Theme.pal.surface2, 0.6)
             }
 
             Minimap {

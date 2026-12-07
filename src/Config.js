@@ -100,9 +100,9 @@ var dimFadeMs = 700;          // duration of the dim / hide fades
 var animMs = 260;
 var morphMs = 420;            // full <-> compact morph and open / close
 
-// Font ("" = system default)
+// Font. "" = DankMaterialShell's font when theme is "auto" (so the minimap
+// matches your bar), otherwise the system default.
 var fontFamily = "";
-var monoFontFamily = "monospace";
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
 

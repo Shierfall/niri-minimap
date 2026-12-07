@@ -36,3 +36,25 @@ function syncModel(model, next) {
     for (const id in next)
         model.append(next[id]);
 }
+
+// "Page — Mozilla Firefox" → "Page" when the part after the last separator names
+// the app. The icon next to the title already says which app it is.
+const TITLE_SEPARATORS = [" — ", " – ", " - ", " | "];
+const GENERIC_ID_PARTS = { org: 1, com: 1, net: 1, io: 1, app: 1, desktop: 1, gnome: 1, kde: 1, github: 1 };
+function shortTitle(title, appId) {
+    if (!title)
+        return "";
+    const parts = (appId || "").toLowerCase().split(/[.\-_ ]+/)
+        .filter(t => t.length >= 3 && !GENERIC_ID_PARTS[t]);
+    if (!parts.length)
+        return title;
+    for (const sep of TITLE_SEPARATORS) {
+        const i = title.lastIndexOf(sep);
+        if (i <= 0)
+            continue;
+        const tail = title.slice(i + sep.length).toLowerCase();
+        if (parts.some(t => tail.includes(t)))
+            return title.slice(0, i);
+    }
+    return title;
+}

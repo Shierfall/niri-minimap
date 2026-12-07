@@ -47,15 +47,15 @@ Item {
     }
 
     readonly property real stripHeight: Config.compactHeight - 20
-    // horizontal space left for the strip once badge, counter and padding are placed
     // horizontal space left for the strip. Reserves a fixed width for the counter
     // (measured from "88/88") instead of its live width: the live width depends on
     // rebuild() output, which would feed back into rebuild() (binding loop).
     readonly property real stripMax: Config.compactMaxWidth - (10 + badge.width + 10 + 10 + counterMetrics.width + 14)
     TextMetrics {
         id: counterMetrics
-        font.family: Config.monoFontFamily
+        font.family: Theme.fontFamily
         font.pixelSize: 11
+        font.features: { "tnum": 1 }
         text: "88/88"
     }
 
@@ -133,7 +133,7 @@ Item {
                     urgent: !!win.is_urgent,
                     appId: win.app_id ?? ""
                 };
-                info[win.id] = { x: x, w: w, title: win.title ?? "", appId: win.app_id ?? "" };
+                info[win.id] = { x: x, w: w, title: Layout.shortTitle(win.title ?? "", win.app_id ?? ""), appId: win.app_id ?? "" };
                 y += h + vgap;
             }
             if (colFocused) {
@@ -184,7 +184,7 @@ Item {
         radius: height / 2
         color: Config.alpha(root.pal.base, 0.96)
         border.width: 1
-        border.color: Config.alpha(Theme.accent, 0.4)
+        border.color: Config.alpha(root.pal.surface2, 0.6)
 
         opacity: active ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: 160 } }
@@ -206,7 +206,7 @@ Item {
                 text: label.info?.title ?? ""
                 elide: Text.ElideRight
                 color: root.pal.text
-                font.family: Config.fontFamily
+                font.family: Theme.fontFamily
                 font.pixelSize: 11
             }
         }
@@ -225,17 +225,7 @@ Item {
         radius: height / 2
         color: root.drawCard ? Config.alpha(root.pal.base, Config.backgroundOpacity) : "transparent"
         border.width: root.drawCard ? 1 : 0
-        border.color: Config.alpha(Theme.accent, 0.35)
-
-        Rectangle {
-            visible: root.drawCard
-            anchors.fill: parent
-            radius: parent.radius
-            gradient: Gradient {
-                GradientStop { position: 0.0; color: Config.alpha(Theme.accent, 0.10) }
-                GradientStop { position: 0.6; color: "transparent" }
-            }
-        }
+        border.color: Config.alpha(root.pal.surface2, 0.6)
 
         // workspace badge
         Rectangle {
@@ -244,15 +234,13 @@ Item {
             width: Config.compactHeight - 14
             height: width
             radius: width / 2
-            color: Config.alpha(Theme.accent, 0.18)
-            border.width: 1
-            border.color: Config.alpha(Theme.accent, 0.6)
+            color: Config.alpha(root.pal.surface0, 0.9)
 
             Text {
                 anchors.centerIn: parent
                 text: root.ws ? (root.ws.name || root.ws.idx) : "–"
                 color: root.pal.text
-                font.family: Config.fontFamily
+                font.family: Theme.fontFamily
                 font.pixelSize: 11
                 font.weight: Font.Bold
             }
@@ -301,17 +289,6 @@ Item {
                         appId: block.appId
                         size: Math.max(9, fit)
                         opacity: block.focused || blockMouse.containsMouse ? 1 : 0.75
-                    }
-
-                    // soft glow around the focused window
-                    Rectangle {
-                        anchors.fill: parent
-                        anchors.margins: -2
-                        radius: parent.radius + 2
-                        color: "transparent"
-                        border.width: 2
-                        border.color: Config.alpha(Theme.accent, 0.35)
-                        visible: block.focused
                     }
 
                     MouseArea {
@@ -365,8 +342,9 @@ Item {
                 : "<font color='" + Theme.accent + "'>" + (root.focusedColumn || "–") + "</font>"
                   + "<font color='" + root.pal.overlay0 + "'>/</font>" + root.columnCount
             color: root.columnCount === 0 ? root.pal.overlay0 : root.pal.overlay1
-            font.family: Config.monoFontFamily
+            font.family: Theme.fontFamily
             font.pixelSize: 11
+            font.features: { "tnum": 1 }
         }
     }
 }

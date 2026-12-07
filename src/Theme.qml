@@ -13,6 +13,8 @@ import "Config.js" as Config
 // theme = "static": always use Config.palette / Config.accent.
 //
 // Config.accentOverride (if set) wins over both.
+//
+// The font follows DMS's fontFamily the same way, unless Config.fontFamily is set.
 Singleton {
     id: root
 
@@ -44,6 +46,18 @@ Singleton {
     readonly property string accent: Config.accentOverride
         || (usingDms && dmsColors.primary ? dmsColors.primary : Config.accent)
 
+    // DMS's shell font, so the minimap matches the bar
+    property string dmsFont: ""
+    readonly property string fontFamily: Config.fontFamily
+        || (Config.theme !== "static" ? dmsFont : "")
+
+    // newer DMS keeps settings in ~/.config/dms, older versions in ~/.config/DankMaterialShell
+    readonly property var dmsSettingsPaths: {
+        const cfg = Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config");
+        return [cfg + "/dms/settings.json", cfg + "/DankMaterialShell/settings.json"];
+    }
+    property int dmsSettingsTry: 0
+
     readonly property string dmsPath: {
         if (Config.dmsColorsPath)
             return Config.dmsColorsPath.replace(/^~/, Quickshell.env("HOME"));
@@ -69,5 +83,27 @@ Singleton {
             }
         }
         onLoadFailed: root.dmsColors = null
+    }
+
+    FileView {
+        path: Config.theme === "static" || Config.fontFamily ? ""
+            : (root.dmsSettingsPaths[root.dmsSettingsTry] ?? "")
+        watchChanges: true
+        blockLoading: false
+        printErrors: false
+
+        onFileChanged: reload()
+        onLoaded: {
+            try {
+                root.dmsFont = JSON.parse(text()).fontFamily ?? "";
+            } catch (e) {
+                root.dmsFont = "";
+            }
+        }
+        onLoadFailed: {
+            root.dmsFont = "";
+            if (root.dmsSettingsTry + 1 < root.dmsSettingsPaths.length)
+                root.dmsSettingsTry++;
+        }
     }
 }

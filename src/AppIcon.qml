@@ -10,7 +10,12 @@ Item {
     property string appId: ""
     property real size: 24
 
-    readonly property var entry: appId ? DesktopEntries.heuristicLookup(appId) : null
+    // reading applications.values makes this re-run once desktop entries have
+    // loaded (at startup a lookup can run before they're ready)
+    readonly property var entry: {
+        DesktopEntries.applications.values;
+        return appId ? DesktopEntries.heuristicLookup(appId) : null;
+    }
     readonly property string iconSource: {
         const name = entry?.icon || appId;
         return name ? Quickshell.iconPath(name, true) : "";
@@ -39,7 +44,7 @@ Item {
             anchors.centerIn: parent
             text: root.label.charAt(0).toUpperCase()
             color: Config.colorFor(root.appId)
-            font.family: Config.fontFamily
+            font.family: Theme.fontFamily
             font.pixelSize: root.size * 0.5
             font.weight: Font.DemiBold
         }
